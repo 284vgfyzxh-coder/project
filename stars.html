@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Telegram Stars</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
@@ -28,6 +28,7 @@ body{
   align-items:center;
   overflow:hidden;
   color:var(--text);
+  touch-action: manipulation; /* для мобильных */
 }
 
 /* фон */
@@ -44,9 +45,9 @@ body{
 .card{
   background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02));
   border-radius:28px;
-  padding:26px;
+  padding:20px;
   border:1px solid var(--line);
-  box-shadow:0 40px 80px rgba(0,0,0,.7);
+  box-shadow:0 30px 60px rgba(0,0,0,.7);
   transition:all .3s ease;
 }
 
@@ -60,7 +61,6 @@ body{
 .avatar{width:48px;height:48px;border-radius:50%;background:#1e293b;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .user-info{font-size:14px;display:flex;align-items:center;gap:6px}
-.user-info span{font-size:12px;opacity:.6}
 
 /* VIP */
 .vip-icon{width:18px;height:18px}
@@ -103,10 +103,11 @@ body{
   align-items:center;
   justify-content:center;
   z-index:50;
+  padding:10px;
 }
 
 .roulette-box{
-  width:90%;
+  width:100%;
   max-width:360px;
   background:#070b18;
   border-radius:26px;
@@ -197,7 +198,6 @@ for(let i=0;i<40;i++){
         <div id="nickname">Загрузка…</div>
         <img id="vipBadge" class="vip-icon" style="display:none">
       </div>
-      <span>ID: <span id="userid">—</span></span>
     </div>
 
     <h1 style="text-align:center">⭐ Telegram Stars</h1>
@@ -288,7 +288,6 @@ async function loadVIPs(){
 /* установка никнейма и аватара */
 if(user){
   document.getElementById("nickname").innerText = user.first_name + (user.last_name? " "+user.last_name:"");
-  document.getElementById("userid").innerText = user.id;
   if(user.photo_url) document.getElementById("avatar").src = user.photo_url;
   loadVIPs();
 }else{
@@ -335,7 +334,7 @@ function buildTrack(){
 
 function spin(){
   buildTrack();
-  const index = Math.floor(Math.random()*20)+4; // остановка на эмодзи
+  const index = Math.floor(Math.random()*20)+4;
   const offset = index*prizeWidth-130;
   track.style.transition="transform 0s";
   track.style.transform="translateX(0)";
