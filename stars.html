@@ -28,10 +28,11 @@ body{
   align-items:center;
   overflow:hidden;
   color:var(--text);
-  touch-action: manipulation; /* для мобильных */
+  touch-action: manipulation;
+  perspective:1000px;
 }
 
-/* фон */
+/* фон звёзд */
 .star{
   position:absolute;width:2px;height:2px;
   background:#fff;border-radius:50%;
@@ -39,50 +40,52 @@ body{
 }
 @keyframes twinkle{from{opacity:.2}to{opacity:.8}}
 
-.app{width:92%;max-width:420px;z-index:3}
+/* главная оболочка */
+.app{width:92%;max-width:420px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:20px}
 
-/* карточка */
+/* карточки */
 .card{
-  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02));
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));
   border-radius:28px;
   padding:20px;
   border:1px solid var(--line);
-  box-shadow:0 30px 60px rgba(0,0,0,.7);
+  box-shadow:0 40px 80px rgba(0,0,0,.7);
   transition:all .3s ease;
+  animation:fadeIn 1s ease;
 }
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
 /* профиль */
 .profile{
   display:flex;gap:10px;align-items:center;
   padding:10px;border-radius:20px;
   background:rgba(255,255,255,.08);
-  margin-bottom:20px;
 }
-.avatar{width:48px;height:48px;border-radius:50%;background:#1e293b;overflow:hidden}
+.avatar{width:48px;height:48px;border-radius:50%;background:#1e293b;overflow:hidden;animation:avatarPulse 2s infinite alternate;}
+@keyframes avatarPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .user-info{font-size:14px;display:flex;align-items:center;gap:6px}
-
-/* VIP */
 .vip-icon{width:18px;height:18px}
 
 /* кнопки */
-.buttons{display:flex;flex-direction:column;gap:16px;margin-top:20px}
+.buttons{display:flex;flex-direction:column;gap:16px;margin-top:10px;width:100%}
 .btn{
   padding:16px;border-radius:18px;border:none;
   font-size:16px;font-weight:700;cursor:pointer;
   background:linear-gradient(135deg,var(--blue),var(--mint));
   color:#000;
-  transition:all .3s ease;
+  transition:all .3s ease, transform .2s ease-in-out;
+  box-shadow:0 8px 20px rgba(0,0,0,.3);
 }
 .btn:hover{transform:scale(1.05);}
-.btn.secondary{background:#fff}
+.btn.secondary{background:#fff; color:#000;}
 
 /* страницы */
-.page{display:none}
+.page{display:none;width:100%}
 .page.active{display:block}
 
 /* заголовки */
-.page-title{text-align:center;font-size:22px;margin-bottom:8px;font-weight:700}
+.page-title{text-align:center;font-size:20px;margin-bottom:10px;font-weight:700}
 .page-sub{text-align:center;opacity:.65;margin-bottom:16px}
 
 /* рулетка иконка */
@@ -106,10 +109,11 @@ body{
   padding:10px;
 }
 
+/* коробка рулетки */
 .roulette-box{
   width:100%;
   max-width:360px;
-  background:#070b18;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
   border-radius:26px;
   padding:20px;
   border:1px solid var(--line);
@@ -142,6 +146,7 @@ body{
   background:#fff;
   border:1px solid var(--line);
   margin-top:20px;
+  display:flex;align-items:center;
 }
 
 .roulette-track{
@@ -152,7 +157,6 @@ body{
   transition:transform 4s cubic-bezier(.1,.8,0,1);
 }
 
-/* призы */
 .prize{
   min-width:100px;
   height:100px;
@@ -163,14 +167,10 @@ body{
   background:#fff;
   color:#000;
   font-size:34px;
+  flex-shrink:0;
 }
 
-/* NFT */
-.prize.nft img{
-  width:70px;
-  height:70px;
-  object-fit:contain;
-}
+.prize.nft img{width:70px;height:70px;object-fit:contain;}
 </style>
 </head>
 
@@ -182,6 +182,7 @@ for(let i=0;i<40;i++){
   s.className="star";
   s.style.left=Math.random()*100+"vw";
   s.style.top=Math.random()*100+"vh";
+  s.style.animationDuration=(2+Math.random()*3)+"s";
   document.body.appendChild(s);
 }
 </script>
@@ -199,9 +200,6 @@ for(let i=0;i<40;i++){
         <img id="vipBadge" class="vip-icon" style="display:none">
       </div>
     </div>
-
-    <h1 style="text-align:center">⭐ Telegram Stars</h1>
-    <div style="text-align:center;opacity:.65;margin-top:6px">Задания • Розыгрыши • Награды</div>
 
     <div class="buttons">
       <button class="btn" onclick="openPage('giveaways')">🎁 Розыгрыши</button>
@@ -224,15 +222,12 @@ for(let i=0;i<40;i++){
 <div class="page" id="tasks">
   <div class="card">
     <div class="page-title">✨ Бесплатные звёзды</div>
-
     <div style="background:rgba(255,255,255,.06);padding:14px;border-radius:16px;margin-bottom:12px">
       Задание: написать простой отзыв в Яндекс Картах
     </div>
-
     <div style="background:rgba(255,255,255,.06);padding:14px;border-radius:16px;margin-bottom:18px">
       Награда: ⭐ 25 звёзд
     </div>
-
     <button class="btn">🚀 Приступить</button>
     <button class="btn secondary" onclick="openPage('home')" style="margin-top:10px">Назад</button>
   </div>
@@ -269,7 +264,6 @@ const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
 const user = tg?.initDataUnsafe?.user;
 
-/* VIP через fetch GitHub */
 async function loadVIPs(){
   try{
     const res = await fetch("https://raw.githubusercontent.com/284vgfyzxh-coder/project/main/VIP.txt");
@@ -280,12 +274,9 @@ async function loadVIPs(){
       vip.src = "https://cdn-icons-png.flaticon.com/512/3722/3722012.png";
       vip.style.display="inline";
     }
-  }catch(e){
-    console.error("Ошибка загрузки VIP:",e);
-  }
+  }catch(e){console.error("Ошибка загрузки VIP:",e);}
 }
 
-/* установка никнейма и аватара */
 if(user){
   document.getElementById("nickname").innerText = user.first_name + (user.last_name? " "+user.last_name:"");
   if(user.photo_url) document.getElementById("avatar").src = user.photo_url;
