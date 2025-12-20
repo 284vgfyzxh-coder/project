@@ -47,14 +47,15 @@ body{
   padding:26px;
   border:1px solid var(--line);
   box-shadow:0 40px 80px rgba(0,0,0,.7);
+  transition:all .3s ease;
 }
 
 /* профиль */
 .profile{
-  display:flex;gap:14px;align-items:center;
-  padding:14px;border-radius:20px;
-  background:rgba(255,255,255,.06);
-  margin-bottom:22px;
+  display:flex;gap:10px;align-items:center;
+  padding:10px;border-radius:20px;
+  background:rgba(255,255,255,.08);
+  margin-bottom:20px;
 }
 .avatar{width:48px;height:48px;border-radius:50%;background:#1e293b;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
@@ -62,36 +63,113 @@ body{
 .user-info span{font-size:12px;opacity:.6}
 
 /* VIP */
-.vip-icon{
-  width:16px;
-  height:16px;
-}
+.vip-icon{width:18px;height:18px}
 
 /* кнопки */
-.buttons{display:flex;flex-direction:column;gap:18px;margin-top:26px}
+.buttons{display:flex;flex-direction:column;gap:16px;margin-top:20px}
 .btn{
-  padding:18px;border-radius:20px;border:none;
+  padding:16px;border-radius:18px;border:none;
   font-size:16px;font-weight:700;cursor:pointer;
   background:linear-gradient(135deg,var(--blue),var(--mint));
   color:#000;
+  transition:all .3s ease;
 }
+.btn:hover{transform:scale(1.05);}
 .btn.secondary{background:#fff}
 
 /* страницы */
 .page{display:none}
 .page.active{display:block}
 
+/* заголовки */
+.page-title{text-align:center;font-size:22px;margin-bottom:8px;font-weight:700}
+.page-sub{text-align:center;opacity:.65;margin-bottom:16px}
+
 /* рулетка иконка */
 .roulette-icon{
   position:fixed;top:18px;right:18px;
-  width:46px;height:46px;cursor:pointer;
+  width:50px;height:50px;cursor:pointer;
   filter:brightness(0) invert(1);
   z-index:20;
+  transition:all .3s ease;
+}
+.roulette-icon:hover{transform:scale(1.1);}
+
+/* оверлей рулетки */
+.roulette-overlay{
+  position:fixed;inset:0;
+  background:rgba(5,8,16,.95);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
 }
 
-/* простые заголовки страниц */
-.page-title{text-align:center;font-size:24px;margin-bottom:10px}
-.page-sub{text-align:center;opacity:.65;margin-bottom:20px}
+.roulette-box{
+  width:90%;
+  max-width:360px;
+  background:#070b18;
+  border-radius:26px;
+  padding:20px;
+  border:1px solid var(--line);
+  box-shadow:0 40px 80px rgba(0,0,0,.9);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* стрелка */
+.pointer{
+  position:absolute;
+  top:-12px;
+  left:50%;
+  transform:translateX(-50%);
+  width:0;
+  height:0;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+  border-bottom:18px solid #fff;
+  filter:drop-shadow(0 2px 6px rgba(255,255,255,.5));
+}
+
+/* окно рулетки */
+.roulette-window{
+  overflow:hidden;
+  height:140px;
+  border-radius:20px;
+  background:#fff;
+  border:1px solid var(--line);
+  margin-top:20px;
+}
+
+.roulette-track{
+  display:flex;
+  align-items:center;
+  height:100%;
+  gap:14px;
+  transition:transform 4s cubic-bezier(.1,.8,0,1);
+}
+
+/* призы */
+.prize{
+  min-width:100px;
+  height:100px;
+  border-radius:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  color:#000;
+  font-size:34px;
+}
+
+/* NFT */
+.prize.nft img{
+  width:70px;
+  height:70px;
+  object-fit:contain;
+}
 </style>
 </head>
 
@@ -123,9 +201,7 @@ for(let i=0;i<40;i++){
     </div>
 
     <h1 style="text-align:center">⭐ Telegram Stars</h1>
-    <div style="text-align:center;opacity:.65;margin-top:6px">
-      Задания • Розыгрыши • Награды
-    </div>
+    <div style="text-align:center;opacity:.65;margin-top:6px">Задания • Розыгрыши • Награды</div>
 
     <div class="buttons">
       <button class="btn" onclick="openPage('giveaways')">🎁 Розыгрыши</button>
@@ -164,8 +240,22 @@ for(let i=0;i<40;i++){
 
 </div>
 
+<!-- Рулетка -->
 <img class="roulette-icon"
-src="https://cdn-icons-png.flaticon.com/512/2927/2927898.png">
+src="https://cdn-icons-png.flaticon.com/512/2927/2927898.png"
+onclick="openRoulette()">
+
+<div class="roulette-overlay" id="rouletteOverlay">
+  <div class="roulette-box">
+    <div class="pointer"></div>
+    <h3 class="page-title">🎰 Бесплатная рулетка</h3>
+    <div class="roulette-window">
+      <div class="roulette-track" id="track"></div>
+    </div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="spin()">Крутить</button>
+    <button class="btn secondary" style="width:100%;margin-top:8px" onclick="closeRoulette()">Закрыть</button>
+  </div>
+</div>
 
 <script>
 /* НАВИГАЦИЯ */
@@ -179,6 +269,7 @@ const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
 const user = tg?.initDataUnsafe?.user;
 
+/* VIP через fetch GitHub */
 async function loadVIPs(){
   try{
     const res = await fetch("https://raw.githubusercontent.com/284vgfyzxh-coder/project/main/VIP.txt");
@@ -202,6 +293,57 @@ if(user){
   loadVIPs();
 }else{
   document.getElementById("nickname").innerText = "Гость";
+}
+
+/* РУЛЕТКА */
+const overlay = document.getElementById("rouletteOverlay");
+const track = document.getElementById("track");
+const emojis=["💩","🤡","🍌","💀","🥲"];
+const NFTs=[
+  "https://static.tildacdn.one/tild3864-3763-4234-b964-373932633839/GiftsGiftsGifts_AgAD.png",
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSo0PuFJzkgXl2uIGzrjgmWvWLJbY0jxjk2k9OZufQxw&s=10"
+];
+const prizeWidth = 114;
+
+function openRoulette(){ overlay.style.display="flex"; }
+function closeRoulette(){ overlay.style.display="none"; }
+
+function buildTrack(){
+  track.innerHTML="";
+  const pattern=[
+    {type:"nft",src:NFTs[0]},
+    {type:"emoji"},
+    {type:"nft",src:NFTs[1]},
+    {type:"emoji"},
+    {type:"emoji"}
+  ];
+  for(let i=0;i<30;i++){
+    const p = pattern[i%pattern.length];
+    const d = document.createElement("div");
+    d.className="prize";
+    if(p.type==="nft"){
+      d.classList.add("nft");
+      const img = document.createElement("img");
+      img.src=p.src;
+      d.appendChild(img);
+    }else{
+      d.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    }
+    track.appendChild(d);
+  }
+}
+
+function spin(){
+  buildTrack();
+  const index = Math.floor(Math.random()*20)+4; // остановка на эмодзи
+  const offset = index*prizeWidth-130;
+  track.style.transition="transform 0s";
+  track.style.transform="translateX(0)";
+  requestAnimationFrame(()=>{
+    track.style.transition="transform 4s cubic-bezier(.1,.8,0,1)";
+    track.style.transform=`translateX(-${offset}px)`;
+  });
+  setTimeout(()=>alert("Не повезло 😢"),4200);
 }
 </script>
 
