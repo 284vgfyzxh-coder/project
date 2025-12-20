@@ -4,21 +4,16 @@
 <meta charset="UTF-8">
 <title>Telegram Stars</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<!-- Telegram Mini App -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 :root{
-  --bg1:#0b0f17;
-  --bg2:#111827;
-  --glass:rgba(255,255,255,.08);
-  --line:rgba(255,255,255,.12);
+  --bg:#0b0f17;
+  --card:#111827;
+  --line:rgba(255,255,255,.14);
   --blue:#4da3ff;
   --mint:#7cffcb;
-  --gold:#ffd76a;
   --text:#fff;
-  --blur:blur(26px);
 }
 
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto}
@@ -26,124 +21,77 @@
 body{
   min-height:100vh;
   background:
-    radial-gradient(60% 40% at 50% 0%,#1c2942,transparent),
-    linear-gradient(180deg,var(--bg2),var(--bg1));
+    radial-gradient(80% 40% at 50% 0%,#1c2942,transparent),
+    linear-gradient(180deg,#0f172a,#050814);
   display:flex;
-  align-items:center;
   justify-content:center;
+  align-items:center;
   overflow:hidden;
   color:var(--text);
 }
 
-/* звёзды */
+/* фон */
 .star{
-  position:absolute;
-  width:2px;
-  height:2px;
-  background:#fff;
-  border-radius:50%;
-  opacity:.6;
-  animation:twinkle 4s infinite alternate;
+  position:absolute;width:2px;height:2px;
+  background:#fff;border-radius:50%;
+  opacity:.5;animation:twinkle 4s infinite alternate;
 }
 @keyframes twinkle{from{opacity:.2}to{opacity:.8}}
 
-.app{
-  width:100%;
-  max-width:420px;
-  padding:20px;
-  z-index:2;
-}
+.app{width:92%;max-width:420px;z-index:3}
 
+/* карточка */
 .card{
-  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
-  backdrop-filter:var(--blur);
-  border-radius:26px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02));
+  border-radius:28px;
   padding:26px;
   border:1px solid var(--line);
-  box-shadow:0 30px 60px rgba(0,0,0,.6);
-  animation:appear .6s ease;
+  box-shadow:0 40px 80px rgba(0,0,0,.7);
 }
-
-@keyframes appear{
-  from{opacity:0;transform:translateY(20px)}
-  to{opacity:1;transform:none}
-}
-
-h1{text-align:center;font-size:26px}
-.subtitle{text-align:center;opacity:.65;font-size:14px;margin-top:6px}
 
 /* профиль */
 .profile{
-  display:flex;
-  align-items:center;
-  gap:14px;
-  margin-bottom:22px;
-  padding:14px;
-  border-radius:18px;
+  display:flex;gap:14px;align-items:center;
+  padding:14px;border-radius:20px;
   background:rgba(255,255,255,.06);
-  border:1px solid var(--line);
+  margin-bottom:22px;
 }
+.avatar{width:48px;height:48px;border-radius:50%;background:#1e293b;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{font-size:14px;display:flex;align-items:center;gap:6px}
+.user-info span{font-size:12px;opacity:.6}
 
-.avatar{
-  width:46px;
-  height:46px;
-  border-radius:50%;
-  background:#2a3448;
-  overflow:hidden;
-}
-
-.avatar img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
-
-.user-info{
-  font-size:14px;
-}
-
-.user-info span{
-  opacity:.6;
-  font-size:12px;
+/* VIP */
+.vip-icon{
+  width:16px;
+  height:16px;
 }
 
 /* кнопки */
-.buttons{
-  display:flex;
-  flex-direction:column;
-  gap:18px;
-  margin-top:26px;
-}
-
+.buttons{display:flex;flex-direction:column;gap:18px;margin-top:26px}
 .btn{
-  padding:17px;
-  border-radius:18px;
-  border:none;
-  font-size:16px;
-  cursor:pointer;
-  font-weight:600;
+  padding:18px;border-radius:20px;border:none;
+  font-size:16px;font-weight:700;cursor:pointer;
   background:linear-gradient(135deg,var(--blue),var(--mint));
   color:#000;
 }
+.btn.secondary{background:#fff}
 
-.btn.secondary{
-  background:rgba(255,255,255,.85);
-}
-
+/* страницы */
 .page{display:none}
 .page.active{display:block}
 
-/* задания */
-.task{display:flex;flex-direction:column;gap:18px}
-.block{
-  padding:16px;
-  border-radius:16px;
-  background:rgba(255,255,255,.06);
-  border:1px solid var(--line);
+/* рулетка иконка */
+.roulette-icon{
+  position:fixed;top:18px;right:18px;
+  width:46px;height:46px;cursor:pointer;
+  filter:brightness(0) invert(1);
+  z-index:20;
 }
-.label{font-size:13px;opacity:.6}
-.value{margin-top:6px;font-size:16px}
-.stars{color:var(--gold);font-weight:700;font-size:18px}
+
+/* простые заголовки страниц */
+.page-title{text-align:center;font-size:24px;margin-bottom:10px}
+.page-sub{text-align:center;opacity:.65;margin-bottom:20px}
 </style>
 </head>
 
@@ -151,109 +99,109 @@ h1{text-align:center;font-size:26px}
 
 <script>
 for(let i=0;i<40;i++){
-  let s=document.createElement("div");
+  const s=document.createElement("div");
   s.className="star";
   s.style.left=Math.random()*100+"vw";
   s.style.top=Math.random()*100+"vh";
-  s.style.animationDuration=2+Math.random()*4+"s";
   document.body.appendChild(s);
 }
 </script>
 
 <div class="app">
 
-<!-- Главная -->
+<!-- ГЛАВНАЯ -->
 <div class="page active" id="home">
   <div class="card">
 
-    <!-- Профиль -->
     <div class="profile">
-      <div class="avatar">
-        <img id="avatar" src="" alt="">
-      </div>
+      <div class="avatar"><img id="avatar"></div>
       <div class="user-info">
-        <div id="username">Загрузка...</div>
-        <span>ID: <span id="userid">—</span></span>
+        <div id="nickname">Загрузка…</div>
+        <img id="vipBadge" class="vip-icon" style="display:none">
       </div>
+      <span>ID: <span id="userid">—</span></span>
     </div>
 
-    <h1>⭐ Telegram Stars</h1>
-    <div class="subtitle">Выполняй задания и получай звёзды</div>
+    <h1 style="text-align:center">⭐ Telegram Stars</h1>
+    <div style="text-align:center;opacity:.65;margin-top:6px">
+      Задания • Розыгрыши • Награды
+    </div>
 
     <div class="buttons">
-      <button class="btn" onclick="openDev()">🎁 Розыгрыши</button>
-      <button class="btn secondary" onclick="openTasks()">✨ Бесплатные звёзды</button>
+      <button class="btn" onclick="openPage('giveaways')">🎁 Розыгрыши</button>
+      <button class="btn secondary" onclick="openPage('tasks')">✨ Бесплатные звёзды</button>
     </div>
 
   </div>
 </div>
 
-<!-- В разработке -->
-<div class="page" id="dev">
+<!-- РОЗЫГРЫШИ -->
+<div class="page" id="giveaways">
   <div class="card">
-    <h1>🚧 В разработке</h1>
-    <div class="subtitle">Розыгрыши скоро появятся</div>
-    <div class="buttons">
-      <button class="btn" onclick="goHome()">Назад</button>
-    </div>
+    <div class="page-title">🎁 Розыгрыши</div>
+    <div class="page-sub">Скоро будут доступны</div>
+    <button class="btn secondary" onclick="openPage('home')">Назад</button>
   </div>
 </div>
 
-<!-- Задание -->
-<div class="page" id="task">
-  <div class="card task">
-    <h1>✨ Бесплатные звёзды</h1>
+<!-- ЗАДАНИЯ -->
+<div class="page" id="tasks">
+  <div class="card">
+    <div class="page-title">✨ Бесплатные звёзды</div>
 
-    <div class="block">
-      <div class="label">Задание</div>
-      <div class="value">Написать простой отзыв в Яндекс Картах</div>
+    <div style="background:rgba(255,255,255,.06);padding:14px;border-radius:16px;margin-bottom:12px">
+      Задание: написать простой отзыв в Яндекс Картах
     </div>
 
-    <div class="block">
-      <div class="label">Награда</div>
-      <div class="value stars">⭐ 25 звёзд</div>
+    <div style="background:rgba(255,255,255,.06);padding:14px;border-radius:16px;margin-bottom:18px">
+      Награда: ⭐ 25 звёзд
     </div>
 
-    <button class="btn" onclick="startTask()">🚀 Приступить</button>
-    <button class="btn secondary" onclick="goHome()">Назад</button>
+    <button class="btn">🚀 Приступить</button>
+    <button class="btn secondary" onclick="openPage('home')" style="margin-top:10px">Назад</button>
   </div>
 </div>
 
 </div>
+
+<img class="roulette-icon"
+src="https://cdn-icons-png.flaticon.com/512/2927/2927898.png">
 
 <script>
-const tg = window.Telegram.WebApp;
-tg.ready();
-tg.expand();
-
-/* пользователь */
-const user = tg.initDataUnsafe?.user;
-
-if(user){
-  document.getElementById("username").innerText =
-    user.username ? "@" + user.username : user.first_name;
-
-  document.getElementById("userid").innerText = user.id;
-
-  if(user.photo_url){
-    document.getElementById("avatar").src = user.photo_url;
-  }
-}else{
-  document.getElementById("username").innerText = "Откройте в Telegram";
-}
-
-/* навигация */
-function switchPage(id){
+/* НАВИГАЦИЯ */
+function openPage(id){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById(id).classList.add("active");
 }
-function goHome(){switchPage("home")}
-function openDev(){switchPage("dev")}
-function openTasks(){switchPage("task")}
 
-/* ссылка задания */
-function startTask(){
-  window.location.href="https://example.com";
+/* TELEGRAM */
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const user = tg?.initDataUnsafe?.user;
+
+async function loadVIPs(){
+  try{
+    const res = await fetch("https://raw.githubusercontent.com/284vgfyzxh-coder/project/main/VIP.txt");
+    const text = await res.text();
+    const VIP_IDS = text.split("\n").map(id=>id.trim()).filter(id=>id!=="");
+    if(user && VIP_IDS.includes(String(user.id))){
+      const vip = document.getElementById("vipBadge");
+      vip.src = "https://cdn-icons-png.flaticon.com/512/3722/3722012.png";
+      vip.style.display="inline";
+    }
+  }catch(e){
+    console.error("Ошибка загрузки VIP:",e);
+  }
+}
+
+/* установка никнейма и аватара */
+if(user){
+  document.getElementById("nickname").innerText = user.first_name + (user.last_name? " "+user.last_name:"");
+  document.getElementById("userid").innerText = user.id;
+  if(user.photo_url) document.getElementById("avatar").src = user.photo_url;
+  loadVIPs();
+}else{
+  document.getElementById("nickname").innerText = "Гость";
 }
 </script>
 
