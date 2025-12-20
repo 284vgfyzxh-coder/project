@@ -9,7 +9,6 @@
 <style>
 :root{
   --bg:#0b0f17;
-  --card:#111827;
   --line:rgba(255,255,255,.14);
   --blue:#4da3ff;
   --mint:#7cffcb;
@@ -140,13 +139,16 @@ body{
 
 /* окно рулетки */
 .roulette-window{
+  width:90%;
+  max-width:320px;
   overflow:hidden;
   height:140px;
   border-radius:20px;
-  background:#fff;
-  border:1px solid var(--line);
+  background:#fff; /* белый фон только под призами */
+  border:1px solid rgba(255,255,255,.14);
   margin-top:20px;
-  display:flex;align-items:center;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
 }
 
 .roulette-track{
@@ -165,7 +167,6 @@ body{
   align-items:center;
   justify-content:center;
   background:#fff;
-  color:#000;
   font-size:34px;
   flex-shrink:0;
 }
@@ -288,12 +289,12 @@ if(user){
 /* РУЛЕТКА */
 const overlay = document.getElementById("rouletteOverlay");
 const track = document.getElementById("track");
+const prizeWidth = 114;
 const emojis=["💩","🤡","🍌","💀","🥲"];
 const NFTs=[
   "https://static.tildacdn.one/tild3864-3763-4234-b964-373932633839/GiftsGiftsGifts_AgAD.png",
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSo0PuFJzkgXl2uIGzrjgmWvWLJbY0jxjk2k9OZufQxw&s=10"
 ];
-const prizeWidth = 114;
 
 function openRoulette(){ overlay.style.display="flex"; }
 function closeRoulette(){ overlay.style.display="none"; }
@@ -325,8 +326,8 @@ function buildTrack(){
 
 function spin(){
   buildTrack();
-  const index = Math.floor(Math.random()*20)+4;
-  const offset = index*prizeWidth-130;
+  const index = Math.floor(Math.random()*20)+4; // случайная позиция
+  const offset = index*prizeWidth - 110; // центрировать
   track.style.transition="transform 0s";
   track.style.transform="translateX(0)";
   requestAnimationFrame(()=>{
