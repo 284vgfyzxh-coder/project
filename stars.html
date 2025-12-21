@@ -13,6 +13,9 @@
   --blue:#4da3ff;
   --mint:#7cffcb;
   --text:#fff;
+  --card-bg:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));
+  --vip-gold:#ffd700;
+  --vip-purple:#9d4edd;
 }
 
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto}
@@ -28,7 +31,6 @@ body{
   overflow:hidden;
   color:var(--text);
   touch-action: manipulation;
-  perspective:1000px;
 }
 
 /* фон звёзд */
@@ -44,48 +46,87 @@ body{
 
 /* карточки */
 .card{
-  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));
+  background:var(--card-bg);
   border-radius:28px;
-  padding:20px;
+  padding:24px;
   border:1px solid var(--line);
   box-shadow:0 40px 80px rgba(0,0,0,.7);
   transition:all .3s ease;
   animation:fadeIn 1s ease;
+  width:100%;
 }
 @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
 /* профиль */
 .profile{
-  display:flex;gap:10px;align-items:center;
-  padding:10px;border-radius:20px;
+  display:flex;gap:12px;align-items:center;
+  padding:14px;border-radius:20px;
   background:rgba(255,255,255,.08);
+  margin-bottom:20px;
 }
-.avatar{width:48px;height:48px;border-radius:50%;background:#1e293b;overflow:hidden;animation:avatarPulse 2s infinite alternate;}
-@keyframes avatarPulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+.avatar{width:52px;height:52px;border-radius:50%;background:#1e293b;overflow:hidden;}
 .avatar img{width:100%;height:100%;object-fit:cover}
-.user-info{font-size:14px;display:flex;align-items:center;gap:6px}
-.vip-icon{width:18px;height:18px}
+.user-info{font-size:16px;display:flex;align-items:center;gap:8px}
+.vip-icon{width:20px;height:20px}
 
 /* кнопки */
-.buttons{display:flex;flex-direction:column;gap:16px;margin-top:10px;width:100%}
+.buttons{display:flex;flex-direction:column;gap:16px;width:100%}
 .btn{
-  padding:16px;border-radius:18px;border:none;
-  font-size:16px;font-weight:700;cursor:pointer;
+  padding:18px;border-radius:20px;border:none;
+  font-size:17px;font-weight:700;cursor:pointer;
   background:linear-gradient(135deg,var(--blue),var(--mint));
   color:#000;
   transition:all .3s ease, transform .2s ease-in-out;
-  box-shadow:0 8px 20px rgba(0,0,0,.3);
+  box-shadow:0 10px 25px rgba(0,0,0,.4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
 }
-.btn:hover{transform:scale(1.05);}
+.btn:hover:not(:disabled){transform:scale(1.03);}
+.btn:disabled{opacity:0.6;cursor:not-allowed;}
 .btn.secondary{background:#fff; color:#000;}
+
+/* VIP режим кнопка */
+.btn.vip-mode {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+  position: relative;
+  overflow: hidden;
+}
+
+.btn.vip-mode::before {
+  content: '👑';
+  position: absolute;
+  left: 15px;
+  font-size: 18px;
+}
+
+.btn.vip-mode span {
+  margin-left: 20px;
+}
+
+/* Таймер на кнопке */
+.btn-timer {
+  font-size: 14px;
+  background: rgba(0,0,0,0.3);
+  padding: 4px 10px;
+  border-radius: 12px;
+  margin-left: auto;
+  font-weight: bold;
+  color: var(--mint);
+}
+
+.roulette-box.vip-mode .btn-timer {
+  color: var(--vip-gold);
+}
 
 /* страницы */
 .page{display:none;width:100%}
 .page.active{display:block}
 
 /* заголовки */
-.page-title{text-align:center;font-size:20px;margin-bottom:10px;font-weight:700}
-.page-sub{text-align:center;opacity:.65;margin-bottom:16px}
+.page-title{text-align:center;font-size:22px;margin-bottom:12px;font-weight:700}
+.page-sub{text-align:center;opacity:.65;margin-bottom:20px}
 
 /* рулетка иконка */
 .roulette-icon{
@@ -105,73 +146,481 @@ body{
   align-items:center;
   justify-content:center;
   z-index:50;
-  padding:10px;
+  padding:20px;
 }
 
 /* коробка рулетки */
 .roulette-box{
   width:100%;
   max-width:360px;
-  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
-  border-radius:26px;
+  background:var(--card-bg);
+  border-radius:24px;
   padding:20px;
   border:1px solid var(--line);
-  box-shadow:0 40px 80px rgba(0,0,0,.9);
+  box-shadow:0 30px 80px rgba(0,0,0,.9);
   position:relative;
   display:flex;
   flex-direction:column;
   align-items:center;
+  animation:scaleIn 0.3s ease;
+}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+
+/* VIP коробка рулетки */
+.roulette-box.vip-mode {
+  border: 2px solid var(--vip-gold);
+  box-shadow: 0 30px 80px rgba(255, 215, 0, 0.2);
 }
 
-/* стрелка */
-.pointer{
-  position:absolute;
-  top:-12px;
-  left:50%;
-  transform:translateX(-50%);
-  width:0;
-  height:0;
-  border-left:12px solid transparent;
-  border-right:12px solid transparent;
-  border-bottom:18px solid #fff;
-  filter:drop-shadow(0 2px 6px rgba(255,255,255,.5));
+.roulette-box.vip-mode::before {
+  content: '👑 VIP РЕЖИМ';
+  position: absolute;
+  top: -12px;
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+  color: #000;
+  padding: 4px 15px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  z-index: 1;
 }
 
-/* окно рулетки */
-.roulette-window{
-  width:90%;
-  max-width:320px;
-  overflow:hidden;
-  height:140px;
-  border-radius:20px;
-  background:#fff; /* белый фон только под призами */
-  border:1px solid rgba(255,255,255,.14);
-  margin-top:20px;
-  display:flex;align-items:center;justify-content:center;
-  position:relative;
+/* ЗАГОЛОВОК РУЛЕТКИ */
+.roulette-header{
+  text-align:center;
+  margin-bottom:10px;
+  width:100%;
+}
+.roulette-title{
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:6px;
+  background:linear-gradient(135deg,var(--blue),var(--mint));
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
 }
 
-.roulette-track{
-  display:flex;
-  align-items:center;
-  height:100%;
-  gap:14px;
-  transition:transform 4s cubic-bezier(.1,.8,0,1);
+.roulette-box.vip-mode .roulette-title {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-.prize{
-  min-width:100px;
-  height:100px;
-  border-radius:20px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#fff;
-  font-size:34px;
-  flex-shrink:0;
+.roulette-subtitle{
+  font-size:14px;
+  opacity:0.7;
 }
 
-.prize.nft img{width:70px;height:70px;object-fit:contain;}
+/* ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ */
+.mode-switcher {
+  display: flex;
+  background: rgba(255,255,255,0.05);
+  border-radius: 15px;
+  padding: 4px;
+  margin: 10px 0;
+  width: 100%;
+}
+
+.mode-tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mode-tab.active {
+  background: linear-gradient(135deg, var(--blue), var(--mint));
+  color: #000;
+}
+
+.mode-tab.vip.active {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+  color: #000;
+}
+
+/* КОНТЕЙНЕР ДЛЯ ИКОНОК */
+.icons-container {
+  width: 100%;
+  margin: 15px 0 20px;
+}
+
+/* СЕТКА ИКОНОК */
+.icons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* ЯЧЕЙКА ИКОНКИ */
+.icon-cell {
+  aspect-ratio: 1;
+  background: rgba(255,255,255,0.05);
+  border-radius: 16px;
+  border: 2px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ИКОНКА */
+.icon-item {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #fff;
+  transition: all 0.3s ease;
+}
+
+.icon-item img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+/* СТИЛИ ДЛЯ РАЗНЫХ ТИПОВ ПРИЗОВ */
+.icon-cell.prize-stars .icon-item {
+  background: linear-gradient(135deg, #ffd700, #ffed4e);
+  border: 2px solid #ffd700;
+}
+
+.icon-cell.prize-main .icon-item {
+  background: linear-gradient(135deg, #ff3366, #ff6699);
+  border: 2px solid #ff3366;
+}
+
+/* VIP ПРИЗЫ */
+.icon-cell.vip-prize .icon-item {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+  border: 2px solid var(--vip-gold);
+}
+
+/* АКТИВНАЯ ЯЧЕЙКА (ВЫИГРЫШ) - ДОЛЬШЕ ГОРИТ */
+.icon-cell.active {
+  border-color: var(--mint);
+  box-shadow: 0 0 30px rgba(124, 255, 203, 0.6);
+  transform: scale(1.08);
+  animation: activePulse 3s ease-in-out;
+  z-index: 2;
+}
+
+.roulette-box.vip-mode .icon-cell.active {
+  border-color: var(--vip-gold);
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+}
+
+@keyframes activePulse {
+  0% { 
+    border-color: rgba(255,255,255,0.1);
+    box-shadow: none;
+    transform: scale(1);
+  }
+  20% { 
+    border-color: var(--mint);
+    box-shadow: 0 0 30px rgba(124, 255, 203, 0.6);
+    transform: scale(1.08);
+  }
+  80% { 
+    border-color: var(--mint);
+    box-shadow: 0 0 30px rgba(124, 255, 203, 0.6);
+    transform: scale(1.08);
+  }
+  100% { 
+    border-color: rgba(255,255,255,0.1);
+    box-shadow: none;
+    transform: scale(1);
+  }
+}
+
+.roulette-box.vip-mode .icon-cell.active {
+  animation: activePulseVip 3s ease-in-out;
+}
+
+@keyframes activePulseVip {
+  0% { 
+    border-color: rgba(255,255,255,0.1);
+    box-shadow: none;
+    transform: scale(1);
+  }
+  20% { 
+    border-color: var(--vip-gold);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+    transform: scale(1.08);
+  }
+  80% { 
+    border-color: var(--vip-gold);
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+    transform: scale(1.08);
+  }
+  100% { 
+    border-color: rgba(255,255,255,0.1);
+    box-shadow: none;
+    transform: scale(1);
+  }
+}
+
+/* АНИМАЦИЯ ВРАЩЕНИЯ */
+.icon-cell.spinning {
+  animation: spinEffect 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes spinEffect {
+  from { 
+    transform: scale(0.95); 
+    border-color: rgba(255,255,255,0.2);
+  }
+  to { 
+    transform: scale(1.05); 
+    border-color: rgba(77, 163, 255, 0.5);
+  }
+}
+
+.icon-cell.spinning .icon-item {
+  animation: iconSpin 0.4s linear infinite;
+}
+
+@keyframes iconSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* КНОПКИ РУЛЕТКИ */
+.roulette-buttons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ИНФО ТЕКСТ */
+.info-text {
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.6;
+  margin-top: 8px;
+  padding: 8px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 10px;
+  width: 100%;
+}
+
+/* АНИМАЦИЯ ПОЯВЛЕНИЯ ИКОНОК */
+@keyframes iconAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-180deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.icon-appear {
+  animation: iconAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* ВСТРОЕННОЕ УВЕДОМЛЕНИЕ О ВЫИГРЫШЕ */
+.win-notification {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: linear-gradient(135deg, #1a1f38, #0d1224);
+  border: 2px solid var(--mint);
+  border-radius: 20px;
+  padding: 25px;
+  z-index: 100;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+  width: 90%;
+  max-width: 320px;
+  text-align: center;
+  animation: notificationShow 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.roulette-box.vip-mode .win-notification {
+  border: 2px solid var(--vip-gold);
+}
+
+@keyframes notificationShow {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.notification-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.notification-icon {
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(135deg, var(--mint), var(--blue));
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  animation: iconFloat 2s ease-in-out infinite;
+}
+
+.roulette-box.vip-mode .notification-icon {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+}
+
+@keyframes iconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.notification-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.notification-title {
+  font-size: 22px;
+  font-weight: bold;
+  background: linear-gradient(135deg, var(--mint), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.roulette-box.vip-mode .notification-title {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.notification-text {
+  font-size: 16px;
+  opacity: 0.9;
+  line-height: 1.4;
+}
+
+.notification-close {
+  margin-top: 15px;
+  padding: 12px 30px;
+  background: linear-gradient(135deg, var(--blue), var(--mint));
+  border: none;
+  border-radius: 15px;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.roulette-box.vip-mode .notification-close {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+}
+
+.notification-close:hover {
+  transform: scale(1.05);
+}
+
+.notification-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5,8,16,0.9);
+  backdrop-filter: blur(5px);
+  z-index: 99;
+  animation: fadeIn 0.3s ease;
+}
+
+/* VIP ПРЕМИУМ БАННЕР (компактный) */
+.vip-premium-banner {
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.08), rgba(157, 78, 221, 0.08));
+  border: 1px solid var(--vip-gold);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  width: 100%;
+  text-align: center;
+  display: none;
+  animation: fadeIn 0.5s ease;
+  font-size: 12px;
+}
+
+.vip-premium-banner.visible {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vip-banner-text {
+  flex: 1;
+  text-align: left;
+  font-size: 11px;
+  opacity: 0.9;
+  line-height: 1.3;
+}
+
+.vip-banner-button {
+  background: linear-gradient(135deg, var(--vip-gold), var(--vip-purple));
+  border: none;
+  border-radius: 10px;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  padding: 6px 12px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vip-banner-button:hover {
+  transform: scale(1.05);
+}
+
+/* ТАЙМЕР ДО СЛЕДУЮЩЕГО ВРАЩЕНИЯ */
+.next-spin-timer {
+  font-size: 11px;
+  color: var(--mint);
+  background: rgba(124, 255, 203, 0.1);
+  padding: 5px 10px;
+  border-radius: 10px;
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+.roulette-box.vip-mode .next-spin-timer {
+  color: var(--vip-gold);
+  background: rgba(255, 215, 0, 0.1);
+}
+
+.next-spin-timer.hidden {
+  display: none;
+}
 </style>
 </head>
 
@@ -193,7 +642,6 @@ for(let i=0;i<40;i++){
 <!-- ГЛАВНАЯ -->
 <div class="page active" id="home">
   <div class="card">
-
     <div class="profile">
       <div class="avatar"><img id="avatar"></div>
       <div class="user-info">
@@ -206,7 +654,6 @@ for(let i=0;i<40;i++){
       <button class="btn" onclick="openPage('giveaways')">🎁 Розыгрыши</button>
       <button class="btn secondary" onclick="openPage('tasks')">✨ Бесплатные звёзды</button>
     </div>
-
   </div>
 </div>
 
@@ -215,7 +662,7 @@ for(let i=0;i<40;i++){
   <div class="card">
     <div class="page-title">🎁 Розыгрыши</div>
     <div class="page-sub">Скоро будут доступны</div>
-    <button class="btn secondary" onclick="openPage('home')">Назад</button>
+    <button class="btn secondary" onclick="openPage('home')">← Назад</button>
   </div>
 </div>
 
@@ -230,7 +677,7 @@ for(let i=0;i<40;i++){
       Награда: ⭐ 25 звёзд
     </div>
     <button class="btn">🚀 Приступить</button>
-    <button class="btn secondary" onclick="openPage('home')" style="margin-top:10px">Назад</button>
+    <button class="btn secondary" onclick="openPage('home')" style="margin-top:10px">← Назад</button>
   </div>
 </div>
 
@@ -242,14 +689,61 @@ src="https://cdn-icons-png.flaticon.com/512/2927/2927898.png"
 onclick="openRoulette()">
 
 <div class="roulette-overlay" id="rouletteOverlay">
-  <div class="roulette-box">
-    <div class="pointer"></div>
-    <h3 class="page-title">🎰 Бесплатная рулетка</h3>
-    <div class="roulette-window">
-      <div class="roulette-track" id="track"></div>
+  <div class="roulette-box" id="rouletteBox">
+    <div class="roulette-header">
+      <div class="roulette-title">🎰 Ежедневная рулетка</div>
+      <div class="roulette-subtitle">Крутите и выигрывайте призы каждый день!</div>
     </div>
-    <button class="btn" style="width:100%;margin-top:14px" onclick="spin()">Крутить</button>
-    <button class="btn secondary" style="width:100%;margin-top:8px" onclick="closeRoulette()">Закрыть</button>
+
+    <!-- VIP ПРЕМИУМ БАННЕР (компактный) -->
+    <div class="vip-premium-banner" id="vipPremiumBanner">
+      <div class="vip-banner-text">
+        🎁 <strong>VIP</strong>: больше призов, выше шансы!
+      </div>
+      <button class="vip-banner-button" onclick="buyVIP()">
+        Купить @exyld
+      </button>
+    </div>
+
+    <!-- ТАЙМЕР ДО СЛЕДУЮЩЕГО ВРАЩЕНИЯ -->
+    <div class="next-spin-timer hidden" id="nextSpinTimer">
+      Следующее вращение через: <span id="timerDisplay">00:00:00</span>
+    </div>
+
+    <!-- ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ -->
+    <div class="mode-switcher" id="modeSwitcher" style="display: none;">
+      <div class="mode-tab active" onclick="switchMode('normal')">Обычный</div>
+      <div class="mode-tab vip" onclick="switchMode('vip')">VIP</div>
+    </div>
+
+    <div class="icons-container">
+      <div class="icons-grid" id="iconsGrid">
+        <!-- 9 ячеек для иконок -->
+        <div class="icon-cell" data-index="0"></div>
+        <div class="icon-cell" data-index="1"></div>
+        <div class="icon-cell" data-index="2"></div>
+        <div class="icon-cell" data-index="3"></div>
+        <div class="icon-cell" data-index="4"></div>
+        <div class="icon-cell" data-index="5"></div>
+        <div class="icon-cell" data-index="6"></div>
+        <div class="icon-cell" data-index="7"></div>
+        <div class="icon-cell" data-index="8"></div>
+      </div>
+    </div>
+
+    <div class="roulette-buttons">
+      <button class="btn" id="spinButton" onclick="startSpin()">
+        <span>🎯 Крутить рулетку</span>
+        <span class="btn-timer" id="btnTimer" style="display: none;">00:00:00</span>
+      </button>
+      <button class="btn secondary" onclick="closeRoulette()">
+        <span>← Назад в меню</span>
+      </button>
+    </div>
+
+    <div class="info-text" id="infoText">
+      Доступно 1 вращение в день
+    </div>
   </div>
 </div>
 
@@ -265,6 +759,14 @@ const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
 const user = tg?.initDataUnsafe?.user;
 
+let isVIP = false;
+let currentMode = 'normal';
+let lastSpinTime = {
+  normal: localStorage.getItem('lastSpinNormal') || null,
+  vip: localStorage.getItem('lastSpinVip') || null
+};
+const SPIN_COOLDOWN = 24 * 60 * 60 * 1000; // 24 часа в миллисекундах
+
 async function loadVIPs(){
   try{
     const res = await fetch("https://raw.githubusercontent.com/284vgfyzxh-coder/project/main/VIP.txt");
@@ -274,6 +776,7 @@ async function loadVIPs(){
       const vip = document.getElementById("vipBadge");
       vip.src = "https://cdn-icons-png.flaticon.com/512/3722/3722012.png";
       vip.style.display="inline";
+      isVIP = true;
     }
   }catch(e){console.error("Ошибка загрузки VIP:",e);}
 }
@@ -286,56 +789,580 @@ if(user){
   document.getElementById("nickname").innerText = "Гость";
 }
 
-/* РУЛЕТКА */
+/* НОВАЯ МЕХАНИКА РУЛЕТКИ */
 const overlay = document.getElementById("rouletteOverlay");
-const track = document.getElementById("track");
-const prizeWidth = 114;
-const emojis=["💩","🤡","🍌","💀","🥲"];
-const NFTs=[
-  "https://static.tildacdn.one/tild3864-3763-4234-b964-373932633839/GiftsGiftsGifts_AgAD.png",
-  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSo0PuFJzkgXl2uIGzrjgmWvWLJbY0jxjk2k9OZufQxw&s=10"
+const iconsGrid = document.getElementById("iconsGrid");
+const spinButton = document.getElementById("spinButton");
+const btnTimer = document.getElementById("btnTimer");
+const modeSwitcher = document.getElementById("modeSwitcher");
+const rouletteBox = document.getElementById("rouletteBox");
+const infoText = document.getElementById("infoText");
+const vipPremiumBanner = document.getElementById("vipPremiumBanner");
+const nextSpinTimer = document.getElementById("nextSpinTimer");
+const timerDisplay = document.getElementById("timerDisplay");
+
+// Вебхук для отправки уведомлений
+const DISCORD_WEBHOOK = "https://discord.com/api/webhooks/1289338628148822068/B3HVwnfQED7bwo5lpg6ZI6ZoUpf5HxFB6Qo5j6Llphjy-Mz4OTp8XcGTOIrx7mZex6AS";
+
+// Призы для обычного режима
+const normalPrizes = [
+  {
+    type: "loss",
+    icon: "https://cdn-icons-png.flaticon.com/512/2965/2965489.png",
+    name: "Проигрыш"
+  },
+  {
+    type: "stars",
+    icon: "https://nztcdn.com/files/6514f1e6-dab4-4d49-806a-3ff22d7793e5.webp",
+    name: "⭐ Звёзды",
+    cssClass: "prize-stars"
+  },
+  {
+    type: "main",
+    icon: "https://static.tildacdn.one/tild3266-6534-4632-b232-613231386336/GiftsGiftsGifts_AgAD.png",
+    name: "Главный приз 1",
+    cssClass: "prize-main"
+  },
+  {
+    type: "main",
+    icon: "https://static.tildacdn.one/tild3864-3763-4234-b964-373932633839/GiftsGiftsGifts_AgAD.png",
+    name: "Главный приз 2",
+    cssClass: "prize-main"
+  }
 ];
 
-function openRoulette(){ overlay.style.display="flex"; }
-function closeRoulette(){ overlay.style.display="none"; }
+// Шансы для обычного режима
+const normalPrizeChances = [
+  {
+    prize: normalPrizes[0], // Проигрыш
+    chance: 96 // 96%
+  },
+  {
+    prize: normalPrizes[1], // Звёзды
+    chance: 4 // 4%
+  },
+  {
+    prize: normalPrizes[2], // Главный приз 1
+    chance: 0 // 0%
+  },
+  {
+    prize: normalPrizes[3], // Главный приз 2
+    chance: 0 // 0%
+  }
+];
 
-function buildTrack(){
-  track.innerHTML="";
-  const pattern=[
-    {type:"nft",src:NFTs[0]},
-    {type:"emoji"},
-    {type:"nft",src:NFTs[1]},
-    {type:"emoji"},
-    {type:"emoji"}
-  ];
-  for(let i=0;i<30;i++){
-    const p = pattern[i%pattern.length];
-    const d = document.createElement("div");
-    d.className="prize";
-    if(p.type==="nft"){
-      d.classList.add("nft");
-      const img = document.createElement("img");
-      img.src=p.src;
-      d.appendChild(img);
-    }else{
-      d.textContent=emojis[Math.floor(Math.random()*emojis.length)];
-    }
-    track.appendChild(d);
+// Призы для VIP режима (включая все призы из обычного режима)
+const vipPrizes = [
+  // Призы из обычного режима
+  {
+    type: "loss",
+    icon: "https://cdn-icons-png.flaticon.com/512/2965/2965489.png",
+    name: "Проигрыш"
+  },
+  {
+    type: "stars",
+    icon: "https://nztcdn.com/files/6514f1e6-dab4-4d49-806a-3ff22d7793e5.webp",
+    name: "⭐ Звёзды",
+    cssClass: "prize-stars vip-prize"
+  },
+  {
+    type: "main",
+    icon: "https://static.tildacdn.one/tild3266-6534-4632-b232-613231386336/GiftsGiftsGifts_AgAD.png",
+    name: "Главный приз 1",
+    cssClass: "vip-prize"
+  },
+  {
+    type: "main",
+    icon: "https://static.tildacdn.one/tild3864-3763-4234-b964-373932633839/GiftsGiftsGifts_AgAD.png",
+    name: "Главный приз 2",
+    cssClass: "vip-prize"
+  },
+  // Эксклюзивные VIP призы
+  {
+    type: "vip",
+    icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmkcEM_9uhia39jAXvE5y5-d2IZCF8zO0EOt76PQiW2w&s=10",
+    name: "Xmas Stocking",
+    cssClass: "vip-prize"
+  },
+  {
+    type: "vip",
+    icon: "https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/evileye/Jarvis.webp",
+    name: "Evil Eye",
+    cssClass: "vip-prize"
+  },
+  {
+    type: "vip",
+    icon: "https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/bondedring/Ring%20of%20Roots.webp",
+    name: "Bonded Ring",
+    cssClass: "vip-prize"
+  },
+  {
+    type: "vip",
+    icon: "https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/restlessjar/Gift%20Holder.webp",
+    name: "Restless Jar",
+    cssClass: "vip-prize"
+  },
+  {
+    type: "vip",
+    icon: "https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/plushpepe/Christmas.webp",
+    name: "Plush Pepe",
+    cssClass: "vip-prize"
+  }
+];
+
+// Шансы для VIP режима
+const vipPrizeChances = [
+  {
+    prize: vipPrizes[0], // Проигрыш
+    chance: 82 // 82%
+  },
+  {
+    prize: vipPrizes[1], // Звёзды
+    chance: 6 // 6%
+  },
+  {
+    prize: vipPrizes[2], // Главный приз 1
+    chance: 2 // 2%
+  },
+  {
+    prize: vipPrizes[3], // Главный приз 2
+    chance: 2 // 2%
+  },
+  {
+    prize: vipPrizes[4], // Xmas Stocking
+    chance: 2 // 2%
+  },
+  {
+    prize: vipPrizes[5], // Evil Eye
+    chance: 0 // 0%
+  },
+  {
+    prize: vipPrizes[6], // Bonded Ring
+    chance: 0 // 0%
+  },
+  {
+    prize: vipPrizes[7], // Restless Jar
+    chance: 0 // 0%
+  },
+  {
+    prize: vipPrizes[8], // Plush Pepe
+    chance: 0 // 0%
+  }
+];
+
+// Текущее состояние
+let isSpinning = false;
+let spinInterval;
+let currentSpinCount = 0;
+const totalSpinTime = 3000;
+const spinSpeed = 100;
+let timerInterval;
+
+// Функция для отправки уведомления в Discord (полная информация)
+async function sendDiscordNotification(username, prizeName, chance, mode) {
+  try {
+    const embed = {
+      title: "🎰 Новый выигрыш в рулетке!",
+      color: mode === 'vip' ? 0xffd700 : 0x00ff00,
+      fields: [
+        {
+          name: "👤 Пользователь",
+          value: username,
+          inline: true
+        },
+        {
+          name: "🎁 Приз",
+          value: prizeName,
+          inline: true
+        },
+        {
+          name: "📊 Шанс",
+          value: `${chance}%`,
+          inline: true
+        },
+        {
+          name: "⚡ Режим",
+          value: mode === 'vip' ? 'VIP 👑' : 'Обычный',
+          inline: true
+        },
+        {
+          name: "🆔 Telegram ID",
+          value: user?.id ? user.id.toString() : "Неизвестно",
+          inline: true
+        },
+        {
+          name: "🌐 Язык",
+          value: user?.language_code || "Неизвестно",
+          inline: true
+        },
+        {
+          name: "🕒 Время",
+          value: new Date().toLocaleString("ru-RU"),
+          inline: false
+        }
+      ],
+      footer: {
+        text: "Telegram Stars Roulette System"
+      },
+      timestamp: new Date().toISOString()
+    };
+
+    const message = {
+      username: "Telegram Stars Roulette",
+      avatar_url: "https://cdn-icons-png.flaticon.com/512/2927/2927898.png",
+      embeds: [embed]
+    };
+
+    await fetch(DISCORD_WEBHOOK, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(message)
+    });
+    
+    console.log("Уведомление отправлено в Discord");
+  } catch (error) {
+    console.error("Ошибка отправки уведомления:", error);
   }
 }
 
-function spin(){
-  buildTrack();
-  const index = Math.floor(Math.random()*20)+4; // случайная позиция
-  const offset = index*prizeWidth - 110; // центрировать
-  track.style.transition="transform 0s";
-  track.style.transform="translateX(0)";
-  requestAnimationFrame(()=>{
-    track.style.transition="transform 4s cubic-bezier(.1,.8,0,1)";
-    track.style.transform=`translateX(-${offset}px)`;
-  });
-  setTimeout(()=>alert("Не повезло 😢"),4200);
+// Функция для покупки VIP
+function buyVIP() {
+  tg?.openLink('https://t.me/exyld');
 }
+
+// Проверка доступности вращения
+function canSpin() {
+  const lastSpin = lastSpinTime[currentMode];
+  if (!lastSpin) return true;
+  
+  const now = Date.now();
+  const timeSinceLastSpin = now - parseInt(lastSpin);
+  return timeSinceLastSpin >= SPIN_COOLDOWN;
+}
+
+// Получение оставшегося времени до следующего вращения
+function getTimeUntilNextSpin() {
+  const lastSpin = lastSpinTime[currentMode];
+  if (!lastSpin) return 0;
+  
+  const now = Date.now();
+  const timeSinceLastSpin = now - parseInt(lastSpin);
+  const timeRemaining = SPIN_COOLDOWN - timeSinceLastSpin;
+  
+  return timeRemaining > 0 ? timeRemaining : 0;
+}
+
+// Форматирование времени
+function formatTime(ms) {
+  const hours = Math.floor(ms / (1000 * 60 * 60));
+  const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((ms % (1000 * 60)) / 1000);
+  
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+// Обновление таймера
+function updateTimer() {
+  const timeRemaining = getTimeUntilNextSpin();
+  
+  if (timeRemaining <= 0) {
+    spinButton.disabled = false;
+    spinButton.innerHTML = '<span>🎯 Крутить рулетку</span>';
+    btnTimer.style.display = 'none';
+    nextSpinTimer.classList.add('hidden');
+  } else {
+    spinButton.disabled = true;
+    const timeStr = formatTime(timeRemaining);
+    btnTimer.textContent = timeStr;
+    btnTimer.style.display = 'block';
+    timerDisplay.textContent = timeStr;
+    nextSpinTimer.classList.remove('hidden');
+  }
+}
+
+// Запуск таймера
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  
+  updateTimer();
+  timerInterval = setInterval(updateTimer, 1000);
+}
+
+// Переключение режима
+function switchMode(mode) {
+  if (mode === 'vip' && !isVIP) {
+    vipPremiumBanner.classList.add('visible');
+    modeSwitcher.style.display = 'none';
+    infoText.innerHTML = 'VIP режим доступен после покупки статуса';
+    return;
+  }
+  
+  currentMode = mode;
+  vipPremiumBanner.classList.remove('visible');
+  
+  // Обновляем UI
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.classList.remove('active');
+  });
+  
+  document.querySelector(`.mode-tab${mode === 'vip' ? '.vip' : ''}`).classList.add('active');
+  
+  // Обновляем стиль коробки
+  if (mode === 'vip') {
+    rouletteBox.classList.add('vip-mode');
+    infoText.innerHTML = 'VIP режим - 1 вращение в день';
+  } else {
+    rouletteBox.classList.remove('vip-mode');
+    infoText.innerHTML = 'Обычный режим - 1 вращение в день';
+  }
+  
+  // Обновляем таймер для нового режима
+  startTimer();
+  resetGrid();
+}
+
+// Получение текущих призов и шансов
+function getCurrentPrizes() {
+  return currentMode === 'vip' ? vipPrizes : normalPrizes;
+}
+
+function getCurrentPrizeChances() {
+  return currentMode === 'vip' ? vipPrizeChances : normalPrizeChances;
+}
+
+// Функция для выбора финального приза по вероятности
+function selectFinalPrize() {
+  const prizeChances = getCurrentPrizeChances();
+  const random = Math.random() * 100;
+  
+  let cumulativeChance = 0;
+  for (const prizeChance of prizeChances) {
+    cumulativeChance += prizeChance.chance;
+    if (random <= cumulativeChance) {
+      return prizeChance;
+    }
+  }
+  
+  return prizeChances[0];
+}
+
+// Функция для получения случайной иконки (исключая выигрышный приз)
+function getRandomIconExcluding(excludePrize) {
+  const availablePrizes = getCurrentPrizes().filter(prize => prize.type !== excludePrize.type);
+  return availablePrizes[Math.floor(Math.random() * availablePrizes.length)];
+}
+
+// Функция для показа встроенного уведомления о выигрыше
+function showWinNotification(prize, chance) {
+  const overlay = document.createElement('div');
+  overlay.className = 'notification-overlay';
+  
+  const notification = document.createElement('div');
+  notification.className = 'win-notification';
+  notification.innerHTML = `
+    <div class="notification-content">
+      <div class="notification-icon">
+        <img src="${prize.icon}" alt="${prize.name}">
+      </div>
+      <div class="notification-title">🎉 Поздравляем!</div>
+      <div class="notification-text">Вы выиграли: <strong>${prize.name}</strong></div>
+      <div class="notification-text">Режим: ${currentMode === 'vip' ? 'VIP 👑' : 'Обычный'}</div>
+      <button class="notification-close" onclick="closeNotification()">Продолжить</button>
+    </div>
+  `;
+  
+  document.body.appendChild(overlay);
+  document.body.appendChild(notification);
+  
+  window.closeNotification = function() {
+    if (overlay.parentNode) {
+      overlay.parentNode.removeChild(overlay);
+    }
+    if (notification.parentNode) {
+      notification.parentNode.removeChild(notification);
+    }
+  };
+}
+
+function openRoulette(){ 
+  overlay.style.display="flex"; 
+  
+  // Показываем переключатель режимов только для VIP пользователей
+  if (isVIP) {
+    modeSwitcher.style.display = 'flex';
+    vipPremiumBanner.classList.remove('visible');
+    infoText.innerHTML = currentMode === 'vip' ? 'VIP режим - 1 вращение в день' : 'Обычный режим - 1 вращение в день';
+  } else {
+    modeSwitcher.style.display = 'none';
+    // Показываем компактный баннер о покупке VIP
+    vipPremiumBanner.classList.add('visible');
+    infoText.innerHTML = 'Обычный режим - 1 вращение в день';
+  }
+  
+  // Запускаем таймер
+  startTimer();
+  resetGrid();
+}
+
+function closeRoulette(){ 
+  overlay.style.display="none"; 
+  stopSpin();
+  resetGrid();
+  if (timerInterval) clearInterval(timerInterval);
+}
+
+function resetGrid() {
+  document.querySelectorAll('.icon-cell').forEach(cell => {
+    cell.innerHTML = '';
+    cell.classList.remove('active', 'spinning', 'prize-stars', 'prize-main', 'vip-prize');
+  });
+}
+
+function createIconElement(prize) {
+  const div = document.createElement('div');
+  div.className = 'icon-item';
+  
+  const img = document.createElement('img');
+  img.src = prize.icon;
+  img.alt = prize.name;
+  
+  div.appendChild(img);
+  return { element: div, prize: prize };
+}
+
+// Обновление иконок во время вращения
+function updateSpinIcons() {
+  const prizes = getCurrentPrizes();
+  
+  document.querySelectorAll('.icon-cell').forEach(cell => {
+    cell.innerHTML = '';
+    cell.classList.remove('prize-stars', 'prize-main', 'vip-prize');
+    
+    const prize = prizes[Math.floor(Math.random() * prizes.length)];
+    const iconElement = createIconElement(prize);
+    cell.appendChild(iconElement.element);
+    iconElement.element.classList.add('icon-appear');
+    
+    if (prize.cssClass) {
+      cell.classList.add(prize.cssClass);
+    }
+  });
+}
+
+function startSpin() {
+  if (isSpinning || !canSpin()) return;
+  
+  isSpinning = true;
+  spinButton.disabled = true;
+  spinButton.innerHTML = '<span class="spinning-icon">🎰</span> Вращение...';
+  currentSpinCount = 0;
+  
+  document.querySelectorAll('.icon-cell').forEach(cell => {
+    cell.classList.remove('active');
+    cell.classList.add('spinning');
+  });
+  
+  spinInterval = setInterval(() => {
+    updateSpinIcons();
+    currentSpinCount++;
+    
+    if (currentSpinCount * spinSpeed >= 2000) {
+      clearInterval(spinInterval);
+      
+      spinInterval = setInterval(() => {
+        updateSpinIcons();
+        currentSpinCount++;
+        
+        if (currentSpinCount * spinSpeed >= totalSpinTime) {
+          finishSpin();
+        }
+      }, spinSpeed * 2);
+    }
+  }, spinSpeed);
+}
+
+async function finishSpin() {
+  clearInterval(spinInterval);
+  
+  // Сохраняем время последнего вращения
+  lastSpinTime[currentMode] = Date.now().toString();
+  localStorage.setItem(`lastSpin${currentMode.charAt(0).toUpperCase() + currentMode.slice(1)}`, lastSpinTime[currentMode]);
+  
+  const finalPrizeChance = selectFinalPrize();
+  const finalPrize = finalPrizeChance.prize;
+  const winIndex = Math.floor(Math.random() * 9);
+  
+  document.querySelectorAll('.icon-cell').forEach(cell => {
+    cell.classList.remove('spinning');
+  });
+  
+  // Генерируем массив из 9 призов: 1 выигрышный + 8 случайных
+  const finalIcons = [];
+  const prizes = getCurrentPrizes();
+  
+  for (let i = 0; i < 9; i++) {
+    if (i === winIndex) {
+      finalIcons.push(finalPrize);
+    } else {
+      const excludePrize = finalPrize.type === "loss" ? null : finalPrize;
+      finalIcons.push(getRandomIconExcluding(excludePrize || prizes[0]));
+    }
+  }
+  
+  // Показываем финальные иконки
+  document.querySelectorAll('.icon-cell').forEach((cell, index) => {
+    cell.innerHTML = '';
+    cell.classList.remove('prize-stars', 'prize-main', 'vip-prize');
+    
+    const prize = finalIcons[index];
+    const iconElement = createIconElement(prize);
+    cell.appendChild(iconElement.element);
+    
+    if (prize.cssClass) {
+      cell.classList.add(prize.cssClass);
+    }
+    
+    if (index === winIndex) {
+      cell.classList.add('active');
+      
+      // Если выигран не проигрыш, показываем уведомление
+      if (finalPrize.type !== "loss") {
+        const username = user ? `${user.first_name} ${user.last_name || ''}`.trim() : "Гость";
+        const tgUsername = user?.username ? `@${user.username}` : "без username";
+        const fullUsername = `${username} (${tgUsername})`;
+        
+        showWinNotification(finalPrize, finalPrizeChance.chance);
+        sendDiscordNotification(fullUsername, finalPrize.name, finalPrizeChance.chance, currentMode);
+      }
+      
+      // Зелёное свечение теперь длится 3 секунды
+      setTimeout(() => {
+        cell.classList.remove('active');
+      }, 3000);
+    }
+  });
+  
+  setTimeout(() => {
+    isSpinning = false;
+    // Обновляем таймер после вращения
+    startTimer();
+  }, 1000);
+}
+
+function stopSpin() {
+  clearInterval(spinInterval);
+  isSpinning = false;
+  startTimer();
+  
+  document.querySelectorAll('.icon-cell').forEach(cell => {
+    cell.classList.remove('spinning', 'active', 'prize-stars', 'prize-main', 'vip-prize');
+  });
+}
+
+// Инициализация при загрузке
+resetGrid();
 </script>
 
 </body>
