@@ -767,16 +767,22 @@ let lastSpinTime = {
 };
 const SPIN_COOLDOWN = 24 * 60 * 60 * 1000; // 24 часа в миллисекундах
 
+// ЗАГРУЗКА VIP СТАТУСА ИЗ ФАЙЛА VIP.txt
 async function loadVIPs(){
   try{
     const res = await fetch("https://raw.githubusercontent.com/284vgfyzxh-coder/project/main/VIP.txt");
     const text = await res.text();
     const VIP_IDS = text.split("\n").map(id=>id.trim()).filter(id=>id!=="");
+    
+    // Проверяем, есть ли ID пользователя в списке VIP
     if(user && VIP_IDS.includes(String(user.id))){
       const vip = document.getElementById("vipBadge");
       vip.src = "https://cdn-icons-png.flaticon.com/512/3722/3722012.png";
       vip.style.display="inline";
       isVIP = true;
+      console.log("Пользователь является VIP, ID:", user.id);
+    } else {
+      console.log("Пользователь не VIP, ID:", user?.id);
     }
   }catch(e){console.error("Ошибка загрузки VIP:",e);}
 }
@@ -1364,6 +1370,5 @@ function stopSpin() {
 // Инициализация при загрузке
 resetGrid();
 </script>
-
 </body>
 </html>
