@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Добавить в VIP.txt</title>
+    <style>
+        body {
+            max-width: 600px;
+            margin: 50px auto;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #28a745;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #218838;
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        #status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .file-link {
+            margin-top: 30px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .file-link a {
+            color: #0066cc;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .file-link a:hover {
+            text-decoration: underline;
+        }
+        .step {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .step:last-child {
+            border-bottom: none;
+        }
+        .hidden {
+            display: none;
+        }
+        .token-info {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .token-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+            font-size: 14px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✍️ Редактор VIP.txt</h1>
+        
+        <div class="step" id="step1">
+            <h2>Шаг 1: Введите GitHub токен</h2>
+            <p>Введите ваш GitHub Personal Access Token для доступа к репозиторию.</p>
+            
+            <input type="password" 
+                   id="tokenInput" 
+                   placeholder="ghp_ваш_токен_здесь">
+            
+            <div class="token-info">
+                <strong>Где взять токен:</strong>
+                <ul>
+                    <li>GitHub → Settings → Developer settings → Personal access tokens</li>
+                    <li>Выберите "Tokens (classic)"</li>
+                    <li>Создайте токен с правами <code>repo</code></li>
+                </ul>
+            </div>
+            
+            <button onclick="saveToken()">✅ Сохранить токен</button>
+            
+            <div class="token-display" id="savedTokenDisplay">
+                Токен сохранен (первые 10 символов): <span id="tokenPreview"></span>
+                <button onclick="clearToken()" style="margin-top: 10px; padding: 5px 10px; font-size: 14px; background: #dc3545;">
+                    🗑️ Удалить токен
+                </button>
+            </div>
+        </div>
+        
+        <div class="step hidden" id="step2">
+            <h2>Шаг 2: Добавить запись в VIP.txt</h2>
+            <p>Теперь вы можете добавлять записи в файл <strong>VIP.txt</strong>.</p>
+            
+            <textarea 
+                id="textInput" 
+                placeholder="Введите текст для добавления в VIP.txt..."
+                rows="5"></textarea>
+            
+            <button id="submitBtn" onclick="addToVIP()">📥 Добавить в VIP.txt</button>
+        </div>
+        
+        <div id="status"></div>
+        
+        <div class="file-link">
+            <p>📁 <strong>Текущий файл:</strong></p>
+            <a href="https://github.com/284vgfyzxh-coder/project/blob/main/VIP.txt" target="_blank" id="fileLink">
+                https://github.com/284vgfyzxh-coder/project/blob/main/VIP.txt
+            </a>
+        </div>
+        
+        <div class="warning" id="tokenWarning">
+            <strong>⚠️ Внимание:</strong> Токен хранится только в вашем браузере. Не делитесь им с другими!
+        </div>
+    </div>
+
+    <script>
+        // Конфигурация (фиксированные значения)
+        const CONFIG = {
+            GITHUB_USERNAME: "284vgfyzxh-coder",
+            REPO_NAME: "project",
+            FILE_PATH: "VIP.txt"
+        };
+        
+        // Переменная для хранения токена
+        let userToken = "";
+        
+        // Проверяем, есть ли сохраненный токен при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedToken = localStorage.getItem('github_vip_token');
+            if (savedToken) {
+                userToken = savedToken;
+                showStep2();
+                updateTokenPreview();
+            }
+        });
+        
+        function saveToken() {
+            const tokenInput = document.getElementById('tokenInput');
+            const token = tokenInput.value.trim();
+            
+            if (!token) {
+                showStatus("⚠️ Введите токен", "error");
+                return;
+            }
+            
+            if (!token.startsWith('ghp_') && !token.startsWith('github_pat_')) {
+                showStatus("⚠️ Токен должен начинаться с 'ghp_' или 'github_pat_'", "error");
+                return;
+            }
+            
+            // Сохраняем токен
+            userToken = token;
+            localStorage.setItem('github_vip_token', token);
+            
+            // Проверяем токен
+            checkToken(token);
+        }
+        
+        function clearToken() {
+            userToken = "";
+            localStorage.removeItem('github_vip_token');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('tokenInput').value = "";
+            document.getElementById('savedTokenDisplay').style.display = 'none';
+            showStatus("🗑️ Токен удален", "info");
+            setTimeout(() => {
+                document.getElementById('status').style.display = 'none';
+            }, 2000);
+        }
+        
+        function updateTokenPreview() {
+            const display = document.getElementById('savedTokenDisplay');
+            const preview = document.getElementById('tokenPreview');
+            
+            if (userToken) {
+                display.style.display = 'block';
+                preview.textContent = userToken.substring(0, 10) + '...';
+            }
+        }
+        
+        async function checkToken(token) {
+            showStatus("⏳ Проверяем токен...", "info");
+            
+            try {
+                // Простая проверка токена через API GitHub
+                const response = await fetch('https://api.github.com/user', {
+                    headers: {
+                        'Authorization': `token ${token}`,
+                        'Accept': 'application/vnd.github.v3+json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const userData = await response.json();
+                    showStatus(`✅ Токен действителен. Привет, ${userData.login}!`, "success");
+                    
+                    // Показываем второй шаг
+                    setTimeout(() => {
+                        showStep2();
+                        updateTokenPreview();
+                    }, 1000);
+                    
+                } else {
+                    throw new Error("Неверный токен");
+                }
+            } catch (error) {
+                showStatus("❌ Неверный токен. Проверьте правильность.", "error");
+                userToken = "";
+                localStorage.removeItem('github_vip_token');
+            }
+        }
+        
+        function showStep2() {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('savedTokenDisplay').style.display = 'block';
+            document.getElementById('textInput').focus();
+        }
+        
+        async function addToVIP() {
+            if (!userToken) {
+                showStatus("❌ Сначала сохраните токен", "error");
+                document.getElementById('step1').classList.remove('hidden');
+                document.getElementById('step2').classList.add('hidden');
+                return;
+            }
+            
+            const text = document.getElementById('textInput').value.trim();
+            const statusEl = document.getElementById('status');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (!text) {
+                showStatus("⚠️ Введите текст для добавления", "error");
+                return;
+            }
+            
+            try {
+                // Блокируем кнопку на время выполнения
+                submitBtn.disabled = true;
+                submitBtn.textContent = "⏳ Добавляем...";
+                showStatus("⏳ Добавляем запись в VIP.txt...", "info");
+                
+                // Формируем новую строку
+                const newLine = `\n${text}`;
+                
+                // 1. Получаем текущее содержимое файла
+                const getUrl = `https://api.github.com/repos/${CONFIG.GITHUB_USERNAME}/${CONFIG.REPO_NAME}/contents/${CONFIG.FILE_PATH}`;
+                
+                let currentContent = "";
+                let sha = null;
+                
+                try {
+                    const getResponse = await fetch(getUrl, {
+                        headers: {
+                            'Authorization': `token ${userToken}`,
+                            'Accept': 'application/vnd.github.v3+json'
+                        }
+                    });
+                    
+                    if (getResponse.ok) {
+                        const data = await getResponse.json();
+                        // Декодируем из base64
+                        currentContent = atob(data.content.replace(/\n/g, ''));
+                        sha = data.sha;
+                    } else if (getResponse.status === 404) {
+                        // Файл не существует - создадим новый
+                        currentContent = "";
+                    } else {
+                        throw new Error(`Ошибка получения файла: ${getResponse.status}`);
+                    }
+                } catch (error) {
+                    throw new Error(`Не удалось получить файл: ${error.message}`);
+                }
+                
+                // 2. Добавляем новую строку
+                let updatedContent;
+                if (currentContent === "") {
+                    // Если файл пустой, не добавляем лишний перенос
+                    updatedContent = text;
+                } else {
+                    // Добавляем с новой строки
+                    updatedContent = currentContent + newLine;
+                }
+                
+                // 3. Отправляем обновление
+                const updateResponse = await fetch(getUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${userToken}`,
+                        'Accept': 'application/vnd.github.v3+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: `Добавлена запись в VIP.txt`,
+                        content: btoa(updatedContent),
+                        sha: sha
+                    })
+                });
+                
+                if (updateResponse.ok) {
+                    showStatus("✅ Запись успешно добавлена в VIP.txt!", "success");
+                    document.getElementById('textInput').value = "";
+                    
+                    // Обновляем ссылку с timestamp для избежания кэширования
+                    const link = document.getElementById('fileLink');
+                    link.href = `https://github.com/${CONFIG.GITHUB_USERNAME}/${CONFIG.REPO_NAME}/blob/main/VIP.txt?t=${Date.now()}`;
+                    
+                    // Фокус обратно на поле ввода
+                    document.getElementById('textInput').focus();
+                    
+                } else {
+                    const errorData = await updateResponse.json();
+                    
+                    // Если токен невалидный, возвращаем к первому шагу
+                    if (errorData.message && errorData.message.includes("Bad credentials")) {
+                        showStatus("❌ Токен недействителен. Введите заново.", "error");
+                        clearToken();
+                        return;
+                    }
+                    
+                    throw new Error(errorData.message || "Ошибка при обновлении файла");
+                }
+                
+            } catch (error) {
+                console.error("Ошибка:", error);
+                showStatus(`❌ Ошибка: ${error.message}`, "error");
+            } finally {
+                // Разблокируем кнопку
+                submitBtn.disabled = false;
+                submitBtn.textContent = "📥 Добавить в VIP.txt";
+            }
+        }
+        
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.innerHTML = message;
+            statusEl.className = type;
+            statusEl.style.display = 'block';
+            
+            // Автоматически скрываем успешные сообщения
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 5000);
+            }
+        }
+        
+        // Позволяем отправлять по Enter (Ctrl+Enter или Shift+Enter) в поле текста
+        document.getElementById('textInput').addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.shiftKey) && e.key === 'Enter') {
+                e.preventDefault();
+                addToVIP();
+            }
+        });
+        
+        // Также можно отправлять токен по Enter
+        document.getElementById('tokenInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveToken();
+            }
+        });
+    </script>
+</body>
+</html>
