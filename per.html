@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="0; url=https://t.me/+sc2S8I5jRQ1hMjE6">
+    <title>Перенаправление на Telegram</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            text-align: center;
+            padding: 40px;
+            border-radius: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        p {
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+        a {
+            display: inline-block;
+            padding: 15px 30px;
+            background-color: #0088cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+        a:hover {
+            background-color: #006699;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Перенаправление на Telegram</h1>
+        <p>Вы будете автоматически перенаправлены на Telegram-канал через несколько секунд...</p>
+        <div class="loader"></div>
+        <p>Если перенаправление не произошло автоматически, нажмите кнопку ниже:</p>
+        <a href="https://t.me/+sc2S8I5jRQ1hMjE6" target="_blank">Перейти в Telegram</a>
+    </div>
+
+    <script>
+        // Дополнительное перенаправление через JavaScript
+        setTimeout(function() {
+            window.location.href = "https://t.me/+sc2S8I5jRQ1hMjE6";
+        }, 3000); // Перенаправление через 3 секунды
+
+        // Отслеживание нажатия на ссылку
+        document.querySelector('a').addEventListener('click', function() {
+            console.log('Пользователь перешел на Telegram-канал');
+        });
+    </script>
+</body>
+</html>
